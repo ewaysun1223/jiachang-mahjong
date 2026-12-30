@@ -142,14 +142,11 @@
   }
   .hub strong { display:block; color:var(--gold); font-size:19px; line-height:1.05; }
   .mini {
-    display:grid; place-content:center; text-align:center; width:28px; height:34px;
+    --mark-size:24px;
+    display:grid; place-items:center; width:28px; height:34px; padding:1px;
     background:var(--ivory); color:var(--ink); border-radius:3px; border-bottom:3px solid #b89c68;
-    font-weight:800; font-size:13px; line-height:1.04;
   }
   .mini[data-latest="true"] { box-shadow:0 0 0 1px var(--gold); background:#ffdc80; border-color:#a27731; }
-  .wan { color: #9c2e22; }
-  .tong { color: #214f81; }
-  .tiao { color: #1d6443; }
   .status {
     text-align:center; background: #fff0c7; color: #3a301c;
     border-radius: 8px; padding: 9px 7px; margin: 0 0 14px; min-height: 67px;
@@ -165,8 +162,9 @@
     gap: 6px; max-width: 880px; margin-inline: auto;
   }
   .tile {
-    --mark-size:clamp(33px, 5.1vw, 51px);
-    position:relative; display:grid; grid-template-rows:minmax(0,1fr) auto; place-items:center;
+    --mark-size:64px;
+    --ink-scale:1.19;
+    position:relative; display:grid; grid-template-rows:minmax(0,1fr); place-items:center;
     height:clamp(65px, 9vw, 94px); min-width:0; padding:3px 2px 4px;
     border:1px solid #ab9a74; border-bottom:6px solid #538268;
     border-radius:7px; background:linear-gradient(132deg,#fffcf2,#fff9e9 53%,#eee0bf);
@@ -189,9 +187,7 @@
     display:block; width:min(100%,var(--mark-size)); aspect-ratio:1;
     background:var(--tile-faces) var(--face-x) var(--face-y) / 900% 300% no-repeat;
   }
-  .tile.wan { grid-template-rows:minmax(0,1fr); }
-  .tile.wan .face-art { width:min(100%,calc(var(--mark-size) + 6px)); }
-  .label { font-weight:800; font-size:clamp(15px, 2.1vw, 21px); line-height:1.05; white-space:nowrap; }
+  .tile .face-art { transform:scale(var(--ink-scale)); }
   .tile-back {
     background:var(--brocade) center / 23px 23px repeat, linear-gradient(130deg,#447756,#215941);
     border-color:#cab184; border-bottom-color:#d1b68a;
@@ -279,7 +275,7 @@
     .frame { padding:10px 4px; }
     .table { padding:9px; }
     .hand { gap:4px; }
-    .tile { --mark-size:36px; border-radius:5px; padding-block:2px; }
+    .tile { --mark-size:49px; --ink-scale:1.16; border-radius:5px; padding-block:2px; }
     .status { margin-bottom:10px; }
     .board { gap:5px; --back-size:9px; margin-bottom:8px; }
     .seat-top { flex-direction:column; }
@@ -292,8 +288,8 @@
     .middle { padding:4px; gap:3px; grid-template-rows:32px 74px 32px; }
     .river { gap:2px; }
     .river-left, .river-right { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:58px; }
-    .mini { width:23px; height:28px; font-size:12px; }
-    .river-left .mini, .river-right .mini { height:23px; font-size:11px; }
+    .mini { --mark-size:20px; width:23px; height:28px; }
+    .river-left .mini, .river-right .mini { --mark-size:18px; height:23px; }
     .hub { width:100%; min-height:54px; font-size:12px; }
     .hub strong { font-size:16px; }
     .actions { margin-top:10px; }
@@ -303,7 +299,7 @@
   }
   @media (max-width: 376px) {
     .hand { grid-template-columns:repeat(6,minmax(0,1fr)); }
-    .tile { height:57px; --mark-size:31px; }
+    .tile { height:57px; --mark-size:45px; --ink-scale:1.10; }
     .wrap { padding-inline:7px; }
   }
   @media (max-width: 337px) {
@@ -323,14 +319,13 @@
     .hand-heading, .hand, .actions, .opponent-reveal { grid-column:1/-1; }
     .hand-heading { margin-bottom:1px; }
     .hand { grid-template-columns:repeat(14,minmax(0,1fr)); width:100%; max-width:none; }
-    .tile { height:55px; --mark-size:28px; padding-block:2px; }
-    .tile .label { font-size:16px; }
+    .tile { height:55px; --mark-size:43px; --ink-scale:1.10; padding-block:2px; }
     .wall-rack[data-wall="1"] .wall-stack, .wall-rack[data-wall="3"] .wall-stack { height:6px; }
     .middle { grid-template-rows:25px 49px 25px; padding:3px; gap:2px; }
     .seat .name { height:24px; font-size:14px; }
     .seat-side .backs { grid-auto-rows:5px; }
     .seat-side .backs i { height:5px; }
-    .river .mini { height:23px; width:22px; font-size:11px; }
+    .river .mini { --mark-size:18px; height:23px; width:22px; }
     .hub { min-height:44px; gap:2px; font-size:12px; }
     .hub strong { font-size:16px; }
     .status { margin-block:6px; }
@@ -394,7 +389,7 @@
   <h2 id="rulesTitle">怎么玩</h2>
   <ol>
     <li>您坐下方，和右家、对家、左家依次摸牌出牌。轮到您时，点一张牌，再点「出这张」。</li>
-    <li>凑齐<strong>四组牌和一对</strong>就自动胡牌。每组可以是三张一样的牌，或同花色连续三张（例如 2万、3万、4万）。</li>
+    <li>凑齐<strong>四组牌和一对</strong>就自动胡牌。每组可以是三张一样的牌，或同花色连续三张（例如二萬、三萬、四萬）。</li>
     <li>自己摸到，或对方打出正好能胡的牌，都算胡。牌摸完还没人胡，就算和局。</li>
   </ol>
   <p>只用万、筒、条。省去吃、碰、杠和算分。拿不准时，点「帮我选牌」。</p>
@@ -417,7 +412,7 @@
 'use strict';
 
 const suits = ['万', '筒', '条'];
-const suitClasses = ['wan', 'tong', 'tiao'];
+const numerals = '一二三四五六七八九';
 const seatNames = ['您', '右家', '对家', '左家'];
 const dealTurns = [
   ...Array.from({length:16}, (_, index) => ({seat:index % 4, count:index < 12 ? 4 : 1})),
@@ -457,7 +452,7 @@ let flowerTimer;
 const typeOf = card => Math.floor(card / 4);
 const rankOf = type => type % 9 + 1;
 const suitOf = type => Math.floor(type / 9);
-const nameOf = card => rankOf(typeOf(card)) + suits[suitOf(typeOf(card))];
+const nameOf = card => numerals[rankOf(typeOf(card)) - 1] + suits[suitOf(typeOf(card))];
 
 function tally(hand) {
   const counts = Array(27).fill(0);
@@ -784,10 +779,10 @@ function scheduleComputer() {
 
 function renderMini(card, latest = false) {
   const span = document.createElement('span');
-  const type = typeOf(card);
-  span.className = 'mini ' + suitClasses[suitOf(type)];
+  span.className = 'mini';
   span.dataset.latest = latest;
-  span.append(String(rankOf(type)), document.createElement('br'), suits[suitOf(type)]);
+  span.append(paintFace(card));
+  span.setAttribute('role', 'img');
   span.setAttribute('aria-label', nameOf(card));
   return span;
 }
@@ -840,13 +835,10 @@ function renderHistory() {
 }
 
 function renderTile(card) {
-  const type = typeOf(card);
-  const suit = suitOf(type);
-  const rank = rankOf(type);
   const playing = state.phase === 'player';
   const tile = document.createElement(playing ? 'button' : 'span');
   const drawn = card === state.drawn;
-  tile.className = 'tile ' + suitClasses[suit];
+  tile.className = 'tile';
   tile.dataset.card = card;
   tile.dataset.drawn = drawn;
   tile.setAttribute('aria-label', nameOf(card) + (drawn ? '，刚摸到' : ''));
@@ -854,19 +846,18 @@ function renderTile(card) {
     tile.type = 'button';
     tile.setAttribute('aria-pressed', 'false');
   } else tile.setAttribute('role', 'img');
+  tile.append(paintFace(card));
+  return tile;
+}
+
+function paintFace(card) {
+  const type = typeOf(card);
   const mark = document.createElement('span');
   mark.setAttribute('aria-hidden', 'true');
   mark.className = 'face-art';
-  mark.style.setProperty('--face-x', ((rank - 1) * 12.5) + '%');
-  mark.style.setProperty('--face-y', (suit * 50) + '%');
-  tile.append(mark);
-  if (suit !== 0) {
-    const label = document.createElement('span');
-    label.className = 'label';
-    label.textContent = nameOf(card);
-    tile.append(label);
-  }
-  return tile;
+  mark.style.setProperty('--face-x', ((rankOf(type) - 1) * 12.5) + '%');
+  mark.style.setProperty('--face-y', (suitOf(type) * 50) + '%');
+  return mark;
 }
 
 function setText(id, value) {
