@@ -189,6 +189,8 @@
     display:block; width:min(100%,var(--mark-size)); aspect-ratio:1;
     background:var(--tile-faces) var(--face-x) var(--face-y) / 900% 300% no-repeat;
   }
+  .tile.wan { grid-template-rows:minmax(0,1fr); }
+  .tile.wan .face-art { width:min(100%,calc(var(--mark-size) + 6px)); }
   .label { font-weight:800; font-size:clamp(15px, 2.1vw, 21px); line-height:1.05; white-space:nowrap; }
   .tile-back {
     background:var(--brocade) center / 23px 23px repeat, linear-gradient(130deg,#447756,#215941);
@@ -847,20 +849,23 @@ function renderTile(card) {
   tile.className = 'tile ' + suitClasses[suit];
   tile.dataset.card = card;
   tile.dataset.drawn = drawn;
+  tile.setAttribute('aria-label', nameOf(card) + (drawn ? '，刚摸到' : ''));
   if (playing) {
     tile.type = 'button';
     tile.setAttribute('aria-pressed', 'false');
-    tile.setAttribute('aria-label', nameOf(card) + (drawn ? '，刚摸到' : ''));
-  }
+  } else tile.setAttribute('role', 'img');
   const mark = document.createElement('span');
   mark.setAttribute('aria-hidden', 'true');
   mark.className = 'face-art';
   mark.style.setProperty('--face-x', ((rank - 1) * 12.5) + '%');
   mark.style.setProperty('--face-y', (suit * 50) + '%');
-  const label = document.createElement('span');
-  label.className = 'label';
-  label.textContent = nameOf(card);
-  tile.append(mark, label);
+  tile.append(mark);
+  if (suit !== 0) {
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = nameOf(card);
+    tile.append(label);
+  }
   return tile;
 }
 
