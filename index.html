@@ -78,6 +78,9 @@
   .hand-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .board {
     --back-size: 13px;
+    --river-width:43px;
+    --river-height:50px;
+    --river-gap:4px;
     display:grid; grid-template-columns:auto minmax(0,1fr) auto;
     grid-template-areas:". top ." "left middle right" ". own .";
     align-items:center; gap:8px; margin:0 auto 12px; max-width:660px;
@@ -94,6 +97,9 @@
     font-size:16px; font-weight:800; line-height:1; white-space:nowrap;
     background:linear-gradient(#174b39,#112e24);
   }
+  button.name { min-height:44px; padding:4px 8px; box-shadow:inset 0 -2px 0 #071d1366; }
+  button.name small { font-size:12px; font-weight:700; line-height:1.05; color:#f1dfb3; border-inline-start:1px solid #d1b98366; padding-inline-start:5px; }
+  .seat[data-active="true"] button.name small { color:#533717; border-color:#815e2d66; }
   .name b { color:#f5d183; font-size:17px; font-family:"Kaiti SC", KaiTi, serif; }
   .seat[data-active="true"] .name { background:#ffe5a5; color:#302510; border-color:#ffe5a5; }
   .seat[data-active="true"] .name b { color:#894920; }
@@ -112,7 +118,7 @@
     position:relative; isolation:isolate;
     grid-area:middle; width:100%; padding:7px; align-self:stretch;
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);
-    grid-template-rows:40px minmax(76px,auto) 40px;
+    grid-template-rows:var(--river-height) minmax(104px,auto) var(--river-height);
     grid-template-areas:". top ." "left hub right" ". own .";
     align-items:center; justify-items:center; gap:4px; border:1px solid #b6c8a880;
     border-radius:9px; background:radial-gradient(ellipse,#174933,#0b3527);
@@ -126,13 +132,18 @@
   .corner:nth-child(2) { top:3px; right:3px; transform:scaleX(-1); }
   .corner:nth-child(3) { bottom:3px; left:3px; transform:scaleY(-1); }
   .corner:nth-child(4) { bottom:3px; right:3px; transform:scale(-1); }
-  .river { display:flex; align-content:center; justify-content:center; flex-wrap:wrap; gap:3px; width:100%; }
+  .river { display:flex; align-content:center; justify-content:center; flex-wrap:wrap; gap:var(--river-gap); width:100%; }
   .river-top { grid-area:top; }
   .river-left { grid-area:left; }
   .river-right { grid-area:right; }
   .river-own { grid-area:own; }
-  .river-left, .river-right { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); max-width:99px; justify-items:center; }
-  .river-top, .river-own { width:min(100%, 225px); grid-column:1/-1; }
+  .river-left, .river-right {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); justify-items:center;
+    max-width:calc(3 * var(--river-width) + 2 * var(--river-gap));
+  }
+  .river-top, .river-own {
+    width:min(100%,calc(6 * var(--river-width) + 5 * var(--river-gap))); grid-column:1/-1;
+  }
   .hub {
     grid-area:hub; padding:5px 3px; width:min(100%, 125px); min-height:68px;
     display:grid; place-content:center; gap:5px; text-align:center;
@@ -142,10 +153,12 @@
   }
   .hub strong { display:block; color:var(--gold); font-size:19px; line-height:1.05; }
   .mini {
-    --mark-size:24px;
     display:grid; place-items:center; width:28px; height:34px; padding:1px;
     background:var(--ivory); color:var(--ink); border-radius:3px; border-bottom:3px solid #b89c68;
+    box-shadow:0 1px 2px #05231894;
+    --mark-size:24px;
   }
+  .river .mini { width:min(100%,var(--river-width)); height:var(--river-height); --mark-size:var(--river-width); }
   .mini[data-latest="true"] { box-shadow:0 0 0 1px var(--gold); background:#ffdc80; border-color:#a27731; }
   .status {
     text-align:center; background: #fff0c7; color: #3a301c;
@@ -261,7 +274,14 @@
   .opponent-reveal { margin:0 0 9px; display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
   .opponent-reveal strong { margin-right:3px; }
   .history-row { display:flex; gap:5px; flex-wrap:wrap; margin:5px 0 12px; }
-  .history-row .mini { border:1px solid #a58c67; border-bottom-width:3px; }
+  #history { width:min(94vw, 670px); padding:16px; }
+  #history h2 { margin-bottom:13px; }
+  #history section + section { border-top:1px solid #c9b998; padding-top:10px; }
+  #history .dialog-actions { position:sticky; bottom:-16px; padding:9px 0; background:#fff8e7; }
+  .history-row .mini {
+    --mark-size:50px; width:54px; height:63px;
+    border:1px solid #a58c67; border-bottom:4px solid #6e8c69; border-radius:5px;
+  }
   @media (max-width: 790px) {
     .hand { grid-template-columns:repeat(7, minmax(0, 1fr)); max-width: 590px; }
     .tile { height: clamp(62px, 10vw, 87px); }
@@ -277,19 +297,29 @@
     .hand { gap:4px; }
     .tile { --mark-size:49px; --ink-scale:1.16; border-radius:5px; padding-block:2px; }
     .status { margin-bottom:10px; }
-    .board { gap:5px; --back-size:9px; margin-bottom:8px; }
+    .board {
+      gap:5px; --back-size:9px; margin-bottom:8px;
+      --river-width:clamp(26px, 8.5vw, 40px);
+      --river-height:calc(var(--river-width) + 7px);
+      --river-gap:2px;
+    }
     .seat-top { flex-direction:column; }
     .name { font-size:14px; padding-inline:4px; height:26px; }
     .name b { font-size:15px; }
     .seat-side .name { flex-direction:column; gap:3px; height:auto; padding:5px 4px; }
+    .seat-side button.name { min-width:40px; }
+    .seat-side button.name small { border:0; padding:0; font-size:10px; }
     .backs i { height:13px; }
     .seat-side .backs { grid-auto-rows:7px; }
     .seat-side .backs i { height:7px; }
-    .middle { padding:4px; gap:3px; grid-template-rows:32px 74px 32px; }
-    .river { gap:2px; }
-    .river-left, .river-right { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:58px; }
-    .mini { --mark-size:20px; width:23px; height:28px; }
-    .river-left .mini, .river-right .mini { --mark-size:18px; height:23px; }
+    .middle {
+      padding:4px; gap:2px;
+      grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);
+      grid-template-rows:var(--river-height) calc(3 * var(--river-height) + 2 * var(--river-gap)) var(--river-height);
+    }
+    .river-left, .river-right {
+      grid-template-columns:repeat(2,minmax(0,1fr)); max-width:calc(2 * var(--river-width) + var(--river-gap));
+    }
     .hub { width:100%; min-height:54px; font-size:12px; }
     .hub strong { font-size:16px; }
     .actions { margin-top:10px; }
@@ -314,18 +344,21 @@
     .stamp { width:34px; height:38px; font-size:23px; }
     .table { display:grid; grid-template-columns:minmax(0, 1fr) 175px; gap:4px 10px; padding:6px; }
     .frame { padding:9px 6px; }
-    .board { width:100%; margin:0 auto; gap:3px 5px; --back-size:10px; }
-    .status { align-self:center; }
-    .hand-heading, .hand, .actions, .opponent-reveal { grid-column:1/-1; }
-    .hand-heading { margin-bottom:1px; }
+    .board {
+      grid-row:1/3; width:100%; margin:0 auto; gap:3px 5px; --back-size:10px;
+      --river-width:30px; --river-height:32px; --river-gap:2px;
+    }
+    .status { grid-column:2; grid-row:1; align-self:center; }
+    .hand, .actions, .opponent-reveal { grid-column:1/-1; }
+    .hand-heading { grid-column:2; grid-row:2; margin-bottom:1px; flex-wrap:wrap; align-self:end; }
     .hand { grid-template-columns:repeat(14,minmax(0,1fr)); width:100%; max-width:none; }
     .tile { height:55px; --mark-size:43px; --ink-scale:1.10; padding-block:2px; }
     .wall-rack[data-wall="1"] .wall-stack, .wall-rack[data-wall="3"] .wall-stack { height:6px; }
-    .middle { grid-template-rows:25px 49px 25px; padding:3px; gap:2px; }
+    .middle { grid-template-rows:var(--river-height) 67px var(--river-height); padding:3px; gap:2px; }
     .seat .name { height:24px; font-size:14px; }
+    .seat button.name { min-height:32px; padding:4px; }
     .seat-side .backs { grid-auto-rows:5px; }
     .seat-side .backs i { height:5px; }
-    .river .mini { --mark-size:18px; height:23px; width:22px; }
     .hub { min-height:44px; gap:2px; font-size:12px; }
     .hub strong { font-size:16px; }
     .status { margin-block:6px; }
@@ -351,9 +384,18 @@
   <div class="frame">
     <section class="table" id="table" aria-label="麻将牌桌">
       <div class="board" aria-label="四人座位与弃牌">
-        <div class="seat seat-top" id="seat2"><span class="name"><b>西</b>对家</span><span class="backs" aria-hidden="true"></span></div>
-        <div class="seat seat-side seat-left" id="seat3"><span class="name"><b>北</b>左家</span><span class="backs" aria-hidden="true"></span></div>
-        <div class="seat seat-side seat-right" id="seat1"><span class="name"><b>南</b>右家</span><span class="backs" aria-hidden="true"></span></div>
+        <div class="seat seat-top" id="seat2">
+          <button class="name" type="button" data-review-seat="2" aria-label="放大查看对家出牌" aria-haspopup="dialog"><b>西</b>对家<small>看牌</small></button>
+          <span class="backs" aria-hidden="true"></span>
+        </div>
+        <div class="seat seat-side seat-left" id="seat3">
+          <button class="name" type="button" data-review-seat="3" aria-label="放大查看左家出牌" aria-haspopup="dialog"><b>北</b>左家<small>看牌</small></button>
+          <span class="backs" aria-hidden="true"></span>
+        </div>
+        <div class="seat seat-side seat-right" id="seat1">
+          <button class="name" type="button" data-review-seat="1" aria-label="放大查看右家出牌" aria-haspopup="dialog"><b>南</b>右家<small>看牌</small></button>
+          <span class="backs" aria-hidden="true"></span>
+        </div>
         <div class="middle">
           <i class="corner" aria-hidden="true"></i><i class="corner" aria-hidden="true"></i>
           <i class="corner" aria-hidden="true"></i><i class="corner" aria-hidden="true"></i>
@@ -438,6 +480,7 @@ let playingVoice;
 let voiceEpoch = 0;
 const decodedClips = new Map();
 let state;
+let reviewedSeat = null;
 let selection = null;
 let hinted = false;
 let computerTimer;
@@ -820,15 +863,21 @@ function renderSeat(index) {
 }
 
 function renderHistory() {
-  const rows = state.rivers.map((cards, index) => {
+  const seats = reviewedSeat === null ? [0,1,2,3] : [reviewedSeat];
+  setText('historyTitle', reviewedSeat === null ? '四家出牌' : seatNames[reviewedSeat] + '出过的牌');
+  const rows = seats.map(index => {
     const group = document.createElement('section');
-    const title = document.createElement('strong');
     const row = document.createElement('div');
-    title.textContent = index === 0 ? '您出过的牌' : seatNames[index] + '出过的牌';
+    const cards = state.rivers[index];
     row.className = 'history-row';
-    if (cards.length) row.replaceChildren(...cards.map(card => renderMini(card)));
+    if (cards.length) row.replaceChildren(...cards.map(card => renderMini(card, state.lastDiscard?.card === card)));
     else row.textContent = '还没出牌';
-    group.append(title, row);
+    if (reviewedSeat === null) {
+      const title = document.createElement('strong');
+      title.textContent = index === 0 ? '您出过的牌' : seatNames[index] + '出过的牌';
+      group.append(title);
+    }
+    group.append(row);
     return group;
   });
   $('historyRows').replaceChildren(...rows);
@@ -979,10 +1028,15 @@ discardButton.addEventListener('click', event => {
 const rulesDialog = $('rules');
 const restartDialog = $('restartDialog');
 $('rulesButton').addEventListener('click', () => rulesDialog.showModal());
-$('historyButton').addEventListener('click', () => {
+function openHistory(seat = null) {
+  reviewedSeat = seat;
   renderHistory();
   $('history').showModal();
-});
+}
+$('historyButton').addEventListener('click', () => openHistory());
+for (const button of document.querySelectorAll('[data-review-seat]')) {
+  button.addEventListener('click', () => openHistory(Number(button.dataset.reviewSeat)));
+}
 $('restart').addEventListener('click', () => {
   restartDialog.returnValue = '';
   restartDialog.showModal();
